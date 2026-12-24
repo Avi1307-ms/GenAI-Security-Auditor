@@ -22,7 +22,54 @@ jobs:
         run: |
           echo "Hello from GenAI Security Auditor!"
           echo "Reviewing PR #${{ github.event.pull_request.number }}"
+name: PR Audit
 
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Say hello
+        run: |
+          echo "Hello from GenAI Security Auditor!"
+          echo "Reviewing PR #${{ github.event.pull_request.number }}"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run audit script
+        run: python src/audit.py ${{ github.base_ref }}
+
+  trivy-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Run Trivy filesystem scan
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          format: table
+          exit-code: "0"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
